@@ -3,7 +3,7 @@ use macroquad::prelude::*;
 mod hud;
 mod unit;
 
-use crate::{unit::Faction, unit::Unit, unit::UnitSprites};
+use crate::unit::{AttackEvent, Faction, Unit, UnitOrder, UnitSprites};
 
 #[macroquad::main("RTS POC")]
 async fn main() {
@@ -30,7 +30,11 @@ async fn main() {
     }
 
     loop {
+        let mut attacks: Vec<AttackEvent> = Vec::new();
+
         clear_background(DARKGREEN);
+
+        let delta_time = get_frame_time();
 
         if is_mouse_button_pressed(MouseButton::Left) {
             let mouse: Vec2 = mouse_position().into();
@@ -56,8 +60,40 @@ async fn main() {
             }
         }
 
-        for unit in &mut units {
-            unit.update(get_frame_time());
+        // for unit in &mut units {
+        // if unit.order() = UnitOrder::Attack(target) {
+        //     unit.update(get_frame_time(), units[target])
+        // } else {
+        //     unit.update(get_frame_time(), None);
+        // }
+
+        // match unit.order() {
+        //     UnitOrder::Attack(target) => {
+        //         let target_unit = units[*target];
+
+        //         unit.update(get_frame_time(), Some(target_unit));
+        //     }
+
+        //     _ => {
+        //         unit.update(get_frame_time(), None);
+        //     }
+        // };
+        // }
+
+        for index in 0..units.len() {
+            let target_position = match units[index].order() {
+                UnitOrder::Attack(target_index) => Some(units[*target_index].position()),
+                _ => None,
+            };
+
+            if let Some(attack_event) = units[index].update(delta_time, target_position) {
+                attacks.push(attack_event);
+            }
+        }
+
+        for attack in &attacks {
+            println!("APPLY damage: {}", attack.damage);
+            units[attack.target].take_damage(attack.damage);
         }
 
         for (index, unit) in units.iter().enumerate() {
