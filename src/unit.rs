@@ -6,23 +6,34 @@ pub enum Faction {
     Enemy,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum UnitKind {
+    Swordman,
+    Spearman,
+    Archer,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct UnitId(pub usize);
+
 pub enum UnitOrder {
     Idle,
     MoveTo(Vec2),
-    Attack(usize),
+    Attack(UnitId),
 }
 
 pub struct AttackEvent {
-    pub target: usize,
+    pub target: UnitId,
     pub damage: f32,
 }
 
 pub struct Unit {
+    id: UnitId,
     position: Vec2,
     order: UnitOrder,
     radius: f32,
     speed: f32,
-    display_name: String,
+    kind: UnitKind,
     faction: Faction,
     health: f32,
     max_health: f32,
@@ -39,12 +50,11 @@ pub struct UnitSprites {
 }
 
 impl UnitSprites {
-    pub fn by_name(&self, display_name: &str) -> Option<&Texture2D> {
-        match display_name {
-            "swordman" => Some(&self.swordman),
-            "spearman" => Some(&self.spearman),
-            "archer" => Some(&self.archer),
-            _ => None,
+    pub fn get(&self, kind: UnitKind) -> &Texture2D {
+        match kind {
+            UnitKind::Swordman => &self.swordman,
+            UnitKind::Spearman => &self.spearman,
+            UnitKind::Archer => &self.archer,
         }
     }
 }
@@ -54,13 +64,14 @@ const COLOR_UNIT_ENEMY: Color = RED;
 const COLOR_HEALTHBAR: Color = Color::from_rgba(145, 252, 73, 255);
 
 impl Unit {
-    pub fn new(position: Vec2, display_name: &str, faction: Faction) -> Self {
+    pub fn new(id: UnitId, position: Vec2, kind: UnitKind, faction: Faction) -> Self {
         Self {
+            id,
             position,
             order: UnitOrder::Idle,
             radius: 25.0,
             speed: 75.0,
-            display_name: display_name.to_string(),
+            kind,
             faction,
             // hardcoded for now
             health: 10.0,
@@ -122,7 +133,7 @@ impl Unit {
 
                             self.attack_timer = self.attack_cooldown;
 
-                            println!("CREATE attack event: target {}", target);
+                            println!("CREATE attack event: target {}", target.0);
                             Some(AttackEvent {
                                 target: *target,
                                 damage: self.attack_damage,
@@ -141,7 +152,11 @@ impl Unit {
 
     // Getters
     pub fn display_name(&self) -> &str {
-        &self.display_name
+        match self.kind {
+            UnitKind::Swordman => "Swordman",
+            UnitKind::Spearman => "Spearman",
+            UnitKind::Archer => "Archer",
+        }
     }
 
     pub fn is_player_controlled(&self) -> bool {
@@ -156,12 +171,20 @@ impl Unit {
         self.position
     }
 
+    pub fn kind(&self) -> UnitKind {
+        self.kind
+    }
+
+    pub fn id(&self) -> UnitId {
+        self.id
+    }
+
     // Orders
     pub fn move_to(&mut self, position: Vec2) {
         self.order = UnitOrder::MoveTo(position);
     }
 
-    pub fn attack(&mut self, target: usize) {
+    pub fn attack(&mut self, target: UnitId) {
         self.order = UnitOrder::Attack(target);
     }
 

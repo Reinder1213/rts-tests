@@ -28,7 +28,7 @@ pub fn draw(selected_unit: Option<&Unit>, textures: &UnitSprites) {
             }
 
             UnitOrder::Attack(target) => {
-                format!("Attacking unit: {}", target)
+                format!("Attacking unit: {}", target.0)
             }
         };
 
@@ -36,17 +36,17 @@ pub fn draw(selected_unit: Option<&Unit>, textures: &UnitSprites) {
         draw_text(faction, 180.0, hud_y + 50.0, 20.0, faction_color);
         draw_text(&order, 180.0, hud_y + 70.0, 20.0, WHITE);
 
-        if let Some(texture) = textures.by_name(unit.display_name()) {
-            draw_texture_ex(
-                texture,
-                20.0,
-                hud_y + 20.0,
-                WHITE,
-                DrawTextureParams {
-                    dest_size: Some(vec2(120.0, 120.0)),
-                    ..Default::default()
-                },
-            );
-        }
+        let texture = textures.get(unit.kind());
+
+        draw_texture_ex(
+            texture,
+            20.0,
+            hud_y + 20.0,
+            WHITE,
+            DrawTextureParams {
+                dest_size: Some(vec2(120.0, 120.0)),
+                ..Default::default()
+            },
+        );
     }
 }
