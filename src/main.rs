@@ -2,11 +2,13 @@ use macroquad::prelude::*;
 
 mod assets;
 mod game;
+mod grid;
 mod hud;
 mod unit;
 
 use crate::assets::Assets;
 use crate::game::Game;
+use crate::grid::Grid;
 use crate::unit::{Faction, Unit, UnitId, UnitKind};
 
 #[macroquad::main("RTS POC")]
@@ -40,13 +42,16 @@ async fn main() {
 
     let assets = Assets::load().await;
     let mut game = Game::new(units);
+    let grid = Grid::new(32.0, 10, 10);
 
     loop {
         clear_background(DARKGREEN);
 
         let delta_time = get_frame_time();
 
-        game.handle_input();
+        grid.draw();
+
+        game.handle_input(&grid);
         game.update(delta_time);
         game.draw();
 

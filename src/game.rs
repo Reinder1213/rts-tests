@@ -1,6 +1,9 @@
 use macroquad::prelude::*;
 
-use crate::unit::{Unit, UnitId, UnitOrder};
+use crate::{
+    grid::Grid,
+    unit::{Unit, UnitId, UnitOrder},
+};
 
 pub struct Game {
     units: Vec<Unit>,
@@ -15,7 +18,7 @@ impl Game {
         }
     }
 
-    pub fn handle_input(&mut self) {
+    pub fn handle_input(&mut self, grid: &Grid) {
         if is_mouse_button_pressed(MouseButton::Left) {
             let mouse: Vec2 = mouse_position().into();
 
@@ -39,6 +42,15 @@ impl Game {
                     .iter()
                     .find(|unit| unit.contains_point(mouse))
                     .map(|unit| unit.id());
+
+                // pathfinding
+                let start = grid.world_to_cell(self.units[selected_index].position());
+                let end = grid.world_to_cell(mouse);
+                let path = grid.find_path(start, end);
+
+                println!("{:?}", path);
+
+                // end pathfinding
 
                 if let Some(target_id) = target_unit
                     && let Some(target_index) = self.unit_index(target_id)
