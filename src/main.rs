@@ -42,7 +42,7 @@ async fn main() {
 
     let assets = Assets::load().await;
     let mut game = Game::new(units);
-    let grid = Grid::new(32.0, 10, 10);
+    let grid = Grid::new(32.0, 20, 20);
 
     loop {
         clear_background(DARKGREEN);
@@ -50,6 +50,7 @@ async fn main() {
         let delta_time = get_frame_time();
 
         grid.draw();
+        grid.draw_path(game.debug_path());
 
         game.handle_input(&grid);
         game.update(delta_time);

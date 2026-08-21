@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use std::collections::VecDeque;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Faction {
@@ -31,6 +32,7 @@ pub struct Unit {
     id: UnitId,
     position: Vec2,
     order: UnitOrder,
+    path: VecDeque<Vec2>,
     radius: f32,
     speed: f32,
     kind: UnitKind,
@@ -69,7 +71,8 @@ impl Unit {
             id,
             position,
             order: UnitOrder::Idle,
-            radius: 25.0,
+            path: VecDeque::new(),
+            radius: 16.0,
             speed: 75.0,
             kind,
             faction,
@@ -96,13 +99,38 @@ impl Unit {
 
             UnitOrder::MoveTo(target) => {
                 // # Prevent division by zero if already at the point
-                let difference = *target - self.position;
-                let distance = difference.length();
+                // let difference = *target - self.position;
+                // let distance = difference.length();
 
-                if distance > 5.0 {
-                    // Move towards target if not already there
-                    self.position.x += (difference.x / distance) * self.speed * delta_time;
-                    self.position.y += (difference.y / distance) * self.speed * delta_time;
+                if let Some(next_point) = self.path.front().copied() {
+                    let difference_path = next_point - self.position;
+                    let distance_path = difference_path.length();
+
+                    if distance_path > 1.0 {
+                        self.position.x +=
+                            (difference_path.x / distance_path) * self.speed * delta_time;
+                        self.position.y +=
+                            (difference_path.y / distance_path) * self.speed * delta_time;
+                    } else {
+                        self.path.pop_front();
+
+                        if self.path.len() == 0 {
+                            let difference_target = *target - self.position;
+                            let distance_target = difference_target.length();
+
+                            if distance_target > 5.0 {
+                                // Move towards target if not already there
+                                self.position.x += (difference_target.x / distance_target)
+                                    * self.speed
+                                    * delta_time;
+                                self.position.y += (difference_target.y / distance_target)
+                                    * self.speed
+                                    * delta_time;
+                            } else {
+                                self.order = UnitOrder::Idle;
+                            }
+                        }
+                    }
                 } else {
                     self.order = UnitOrder::Idle;
                 }
@@ -180,8 +208,9 @@ impl Unit {
     }
 
     // Orders
-    pub fn move_to(&mut self, position: Vec2) {
+    pub fn move_to(&mut self, position: Vec2, path: VecDeque<Vec2>) {
         self.order = UnitOrder::MoveTo(position);
+        self.path = path;
     }
 
     pub fn attack(&mut self, target: UnitId) {

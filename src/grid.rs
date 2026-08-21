@@ -48,24 +48,27 @@ impl Grid {
 
     pub fn find_path(&self, start: IVec2, target: IVec2) -> Vec<IVec2> {
         let mut current = start;
-        let mut path = Vec::new();
+        let mut path = vec![IVec2::new(current.x, current.y)];
 
         while current != target {
+            let dx = (target.x - current.x).signum();
+            let dy = (target.y - current.y).signum();
+
+            current.x += dx;
+            current.y += dy;
+
             path.push(current);
-
-            if current.x < target.x {
-                current.x += 1;
-            } else if current.x > target.x {
-                current.x -= 1;
-            }
-
-            if current.y < target.y {
-                current.y += 1;
-            } else if current.y > target.y {
-                current.y -= 1;
-            }
         }
 
         path
+    }
+
+    pub fn draw_path(&self, path: &Vec<IVec2>) {
+        for pair in path.windows(2) {
+            let from = self.cell_to_world(pair[0]);
+            let to = self.cell_to_world(pair[1]);
+
+            draw_line(from.x, from.y, to.x, to.y, 2.0, YELLOW);
+        }
     }
 }
