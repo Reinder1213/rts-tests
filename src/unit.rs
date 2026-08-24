@@ -98,10 +98,6 @@ impl Unit {
             }
 
             UnitOrder::MoveTo(target) => {
-                // # Prevent division by zero if already at the point
-                // let difference = *target - self.position;
-                // let distance = difference.length();
-
                 if let Some(next_point) = self.path.front().copied() {
                     let difference_path = next_point - self.position;
                     let distance_path = difference_path.length();
@@ -113,26 +109,20 @@ impl Unit {
                             (difference_path.y / distance_path) * self.speed * delta_time;
                     } else {
                         self.path.pop_front();
-
-                        if self.path.len() == 0 {
-                            let difference_target = *target - self.position;
-                            let distance_target = difference_target.length();
-
-                            if distance_target > 5.0 {
-                                // Move towards target if not already there
-                                self.position.x += (difference_target.x / distance_target)
-                                    * self.speed
-                                    * delta_time;
-                                self.position.y += (difference_target.y / distance_target)
-                                    * self.speed
-                                    * delta_time;
-                            } else {
-                                self.order = UnitOrder::Idle;
-                            }
-                        }
                     }
                 } else {
-                    self.order = UnitOrder::Idle;
+                    let difference_target = *target - self.position;
+                    let distance_target = difference_target.length();
+
+                    if distance_target > 5.0 {
+                        // Move towards target if not already there
+                        self.position.x +=
+                            (difference_target.x / distance_target) * self.speed * delta_time;
+                        self.position.y +=
+                            (difference_target.y / distance_target) * self.speed * delta_time;
+                    } else {
+                        self.order = UnitOrder::Idle;
+                    }
                 }
 
                 None
