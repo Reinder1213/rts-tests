@@ -63,40 +63,40 @@ impl Grid {
         path
     }
 
-    pub fn draw_path(&self, start: Vec2, end: Vec2, path: &Vec<IVec2>) {
-        for pair in path.windows(2) {
-            let from = self.cell_to_world(pair[0]);
-            let to = self.cell_to_world(pair[1]);
+    // pub fn draw_path(&self, start: Vec2, end: Vec2, path: &Vec<IVec2>) {
+    //     for pair in path.windows(2) {
+    //         let from = self.cell_to_world(pair[0]);
+    //         let to = self.cell_to_world(pair[1]);
 
-            draw_line(
-                from.x,
-                from.y,
-                to.x,
-                to.y,
-                2.0,
-                Color::from_rgba(255, 255, 255, 150),
-            );
-        }
-        if let (Some(first_cell), Some(last_cell)) = (path.first().copied(), path.last().copied()) {
-            let first_pos = self.cell_to_world(first_cell);
-            let last_pos = self.cell_to_world(last_cell);
+    //         draw_line(
+    //             from.x,
+    //             from.y,
+    //             to.x,
+    //             to.y,
+    //             2.0,
+    //             Color::from_rgba(255, 255, 255, 150),
+    //         );
+    //     }
+    //     if let (Some(first_cell), Some(last_cell)) = (path.first().copied(), path.last().copied()) {
+    //         let first_pos = self.cell_to_world(first_cell);
+    //         let last_pos = self.cell_to_world(last_cell);
 
-            draw_line(
-                start.x,
-                start.y,
-                first_pos.x,
-                first_pos.y,
-                2.0,
-                Color::from_rgba(255, 255, 255, 150),
-            );
-            draw_line(
-                last_pos.x,
-                last_pos.y,
-                end.x,
-                end.y,
-                2.0,
-                Color::from_rgba(255, 255, 255, 150),
-            );
-        }
-    }
+    //         draw_line(
+    //             start.x,
+    //             start.y,
+    //             first_pos.x,
+    //             first_pos.y,
+    //             2.0,
+    //             Color::from_rgba(255, 255, 255, 150),
+    //         );
+    //         draw_line(
+    //             last_pos.x,
+    //             last_pos.y,
+    //             end.x,
+    //             end.y,
+    //             2.0,
+    //             Color::from_rgba(255, 255, 255, 150),
+    //         );
+    //     }
+    // }
 }

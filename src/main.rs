@@ -50,7 +50,6 @@ async fn main() {
         let delta_time = get_frame_time();
 
         grid.draw();
-        grid.draw_path(game.debug_path());
 
         game.handle_input(&grid);
         game.update(delta_time);

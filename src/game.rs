@@ -8,7 +8,6 @@ use crate::{
 pub struct Game {
     units: Vec<Unit>,
     selected_unit: Option<UnitId>,
-    debug_path: Vec<IVec2>,
 }
 
 impl Game {
@@ -16,7 +15,6 @@ impl Game {
         Self {
             units,
             selected_unit: None,
-            debug_path: Vec::new(),
         }
     }
 
@@ -49,10 +47,6 @@ impl Game {
                 let start = grid.world_to_cell(self.units[selected_index].position());
                 let end = grid.world_to_cell(mouse);
                 let path = grid.find_path(start, end);
-
-                self.debug_path = path.clone();
-                println!("{:?}", self.debug_path);
-
                 // end pathfinding
 
                 if let Some(target_id) = target_unit
@@ -100,6 +94,12 @@ impl Game {
             let is_selected = self.selected_unit == Some(unit.id());
 
             unit.draw(is_selected);
+
+            if is_selected {
+                if let UnitOrder::MoveTo(target) = unit.order() {
+                    unit.draw_path(*target);
+                }
+            }
         }
     }
 
@@ -113,10 +113,6 @@ impl Game {
         } else {
             None
         }
-    }
-
-    pub fn debug_path(&self) -> &Vec<IVec2> {
-        &self.debug_path
     }
 
     // pub fn spawn_unit() {

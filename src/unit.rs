@@ -1,6 +1,8 @@
 use macroquad::prelude::*;
 use std::collections::VecDeque;
 
+use crate::grid::Grid;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Faction {
     Player,
@@ -197,6 +199,10 @@ impl Unit {
         self.id
     }
 
+    pub fn path(&self) -> &VecDeque<Vec2> {
+        &self.path
+    }
+
     // Orders
     pub fn move_to(&mut self, position: Vec2, path: VecDeque<Vec2>) {
         self.order = UnitOrder::MoveTo(position);
@@ -257,5 +263,19 @@ impl Unit {
                 COLOR_HEALTHBAR,
             );
         }
+    }
+
+    pub fn draw_path(&self, end: Vec2) {
+        let color = Color::from_rgba(255, 255, 255, 150);
+
+        let mut previous = self.position;
+
+        for point in &self.path {
+            draw_line(previous.x, previous.y, point.x, point.y, 2.0, color);
+
+            previous = *point;
+        }
+
+        draw_line(previous.x, previous.y, end.x, end.y, 2.0, color);
     }
 }
