@@ -42,7 +42,11 @@ async fn main() {
 
     let assets = Assets::load().await;
     let mut game = Game::new(units);
-    let grid = Grid::new(32.0, 20, 20);
+    let mut grid = Grid::new(32.0, 20, 20);
+
+    for y in 4..12 {
+        grid.block_cell(ivec2(8, y));
+    }
 
     loop {
         clear_background(DARKGREEN);

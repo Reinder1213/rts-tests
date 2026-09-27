@@ -4,6 +4,7 @@ pub struct Grid {
     pub cell_size: f32,
     pub width: usize,
     pub height: usize,
+    blocked: Vec<IVec2>,
 }
 
 impl Grid {
@@ -12,12 +13,28 @@ impl Grid {
             cell_size,
             width,
             height,
+            blocked: Vec::new(),
         }
     }
 
     pub fn draw(&self) {
         let pixel_width = self.width as f32 * self.cell_size;
         let pixel_height = self.height as f32 * self.cell_size;
+
+        for cell in &self.blocked {
+            let top_left = vec2(
+                cell.x as f32 * self.cell_size,
+                cell.y as f32 * self.cell_size,
+            );
+
+            draw_rectangle(
+                top_left.x,
+                top_left.y,
+                self.cell_size,
+                self.cell_size,
+                DARKGRAY,
+            );
+        }
 
         for x_line in 0..=self.width {
             let x = x_line as f32 * self.cell_size;
@@ -46,21 +63,52 @@ impl Grid {
         )
     }
 
-    pub fn find_path(&self, start: IVec2, target: IVec2) -> Vec<IVec2> {
+    pub fn find_path(&self, start: IVec2, target: IVec2) -> Option<Vec<IVec2>> {
         let mut current = start;
         let mut path = Vec::new();
+        let mut visited = Vec::new();
+        visited.push(start);
 
         while current != target {
             let dx = (target.x - current.x).signum();
             let dy = (target.y - current.y).signum();
 
-            current.x += dx;
-            current.y += dy;
+            let next = current + ivec2(dx, dy);
 
-            path.push(current);
+            if !self.is_blocked(next) {
+                current = next;
+
+                path.push(current);
+                visited.push(current);
+            } else {
+                let horizontal = current + ivec2(dx, 0);
+                let vertical = current + ivec2(0, dy);
+
+                if horizontal != current && !self.is_blocked(horizontal) {
+                    current = horizontal;
+
+                    path.push(current);
+                    visited.push(current);
+                } else if vertical != current && !self.is_blocked(vertical) {
+                    current = vertical;
+
+                    path.push(current);
+                    visited.push(current);
+                } else {
+                    return None;
+                }
+            }
         }
 
-        path
+        Some(path)
+    }
+
+    pub fn block_cell(&mut self, cell: IVec2) {
+        self.blocked.push(cell)
+    }
+
+    pub fn is_blocked(&self, cell: IVec2) -> bool {
+        self.blocked.contains(&cell)
     }
 
     // pub fn draw_path(&self, start: Vec2, end: Vec2, path: &Vec<IVec2>) {

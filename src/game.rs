@@ -45,7 +45,7 @@ impl Game {
 
                 // pathfinding
                 let start = grid.world_to_cell(self.units[selected_index].position());
-                let end = grid.world_to_cell(mouse);
+                let end: IVec2 = grid.world_to_cell(mouse);
                 let path = grid.find_path(start, end);
                 // end pathfinding
 
@@ -55,11 +55,15 @@ impl Game {
                 {
                     self.units[selected_index].attack(target_id);
                 } else {
-                    let converted_path = path
-                        .into_iter()
-                        .map(|cell| grid.cell_to_world(cell))
-                        .collect();
-                    self.units[selected_index].move_to(mouse, converted_path);
+                    if let Some(found_path) = path {
+                        let converted_path = found_path
+                            .into_iter()
+                            .map(|cell| grid.cell_to_world(cell))
+                            .collect();
+                        self.units[selected_index].move_to(mouse, converted_path);
+                    } else {
+                        println!("Path not found");
+                    }
                 }
             }
         }
