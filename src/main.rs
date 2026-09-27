@@ -48,6 +48,18 @@ async fn main() {
         grid.block_cell(ivec2(8, y));
     }
 
+    for x in 8..11 {
+        grid.block_cell(ivec2(x, 4));
+    }
+
+    for y in 4..10 {
+        grid.block_cell(ivec2(11, y));
+    }
+
+    for y in 0..10 {
+        grid.block_cell(ivec2(16, y));
+    }
+
     loop {
         clear_background(DARKGREEN);
 

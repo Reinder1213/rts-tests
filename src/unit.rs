@@ -113,18 +113,7 @@ impl Unit {
                         self.path.pop_front();
                     }
                 } else {
-                    let difference_target = *target - self.position;
-                    let distance_target = difference_target.length();
-
-                    if distance_target > 5.0 {
-                        // Move towards target if not already there
-                        self.position.x +=
-                            (difference_target.x / distance_target) * self.speed * delta_time;
-                        self.position.y +=
-                            (difference_target.y / distance_target) * self.speed * delta_time;
-                    } else {
-                        self.order = UnitOrder::Idle;
-                    }
+                    self.order = UnitOrder::Idle;
                 }
 
                 None

@@ -49,6 +49,24 @@ impl Game {
                 let path = grid.find_path(start, end);
                 // end pathfinding
 
+                match grid.find_path(start, end) {
+                    Some(path) => {
+                        println!("PATH FOUND from {:?} to {:?}", start, end);
+                        println!("Cells: {:?}", path);
+
+                        let converted_path = path
+                            .into_iter()
+                            .map(|cell| grid.cell_to_world(cell))
+                            .collect();
+
+                        self.units[selected_index].move_to(mouse, converted_path);
+                    }
+
+                    None => {
+                        println!("NO PATH from {:?} to {:?}", start, end);
+                    }
+                }
+
                 if let Some(target_id) = target_unit
                     && let Some(target_index) = self.unit_index(target_id)
                     && self.units[selected_index].is_enemy_of(&self.units[target_index])
