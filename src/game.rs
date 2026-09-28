@@ -71,7 +71,19 @@ impl Game {
                     && let Some(target_index) = self.unit_index(target_id)
                     && self.units[selected_index].is_enemy_of(&self.units[target_index])
                 {
-                    self.units[selected_index].attack(target_id);
+                    let target_position = self.units[target_index].position();
+
+                    let start = grid.world_to_cell(self.units[selected_index].position());
+                    let end = grid.world_to_cell(target_position);
+
+                    if let Some(path) = grid.find_path(start, end) {
+                        let converted_path = path
+                            .into_iter()
+                            .map(|cell| grid.cell_to_world(cell))
+                            .collect();
+
+                        self.units[selected_index].attack(target_id, converted_path);
+                    }
                 } else {
                     if let Some(found_path) = path {
                         let converted_path = found_path

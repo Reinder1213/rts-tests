@@ -129,9 +129,18 @@ impl Unit {
 
                     if distance > self.attack_range {
                         // Move towards target if not already there
-                        self.position.x += (difference.x / distance) * self.speed * delta_time;
-                        self.position.y += (difference.y / distance) * self.speed * delta_time;
+                        if let Some(next_point) = self.path.front().copied() {
+                            let difference = next_point - self.position;
+                            let distance = difference.length();
+                            let step = self.speed * delta_time;
 
+                            if distance <= step {
+                                self.position = next_point;
+                                self.path.pop_front();
+                            } else {
+                                self.position += (difference / distance) * step;
+                            }
+                        }
                         None
                     } else {
                         // do some damage the target, or create a damage-to event
@@ -198,8 +207,9 @@ impl Unit {
         self.path = path;
     }
 
-    pub fn attack(&mut self, target: UnitId) {
+    pub fn attack(&mut self, target: UnitId, path: VecDeque<Vec2>) {
         self.order = UnitOrder::Attack(target);
+        self.path = path;
     }
 
     pub fn take_damage(&mut self, damage: f32) {
