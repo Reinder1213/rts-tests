@@ -68,7 +68,7 @@ async fn main() {
         grid.draw();
 
         game.handle_input(&grid);
-        game.update(delta_time);
+        game.update(&grid, delta_time);
         game.draw();
 
         hud::draw(game.selected_unit(), &assets.units);

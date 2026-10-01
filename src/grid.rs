@@ -123,13 +123,13 @@ impl Grid {
 
     fn neighbors(&self, cell: IVec2) -> Vec<IVec2> {
         vec![
-            cell + ivec2(0, -1), // N
-            cell + ivec2(1, 0),  // E
-            cell + ivec2(0, 1),  // S
-            cell + ivec2(-1, 0), // W
-            cell + ivec2(1, -1), // NE
-            cell + ivec2(1, 1),  // SE
-            cell + ivec2(-1, 1), // SW
+            cell + ivec2(0, -1),  // N
+            cell + ivec2(1, 0),   // E
+            cell + ivec2(0, 1),   // S
+            cell + ivec2(-1, 0),  // W
+            cell + ivec2(1, -1),  // NE
+            cell + ivec2(1, 1),   // SE
+            cell + ivec2(-1, 1),  // SW
             cell + ivec2(-1, -1), // NW
         ]
     }
@@ -137,41 +137,4 @@ impl Grid {
     fn in_bounds(&self, cell: IVec2) -> bool {
         cell.x >= 0 && cell.y >= 0 && cell.x < self.width as i32 && cell.y < self.height as i32
     }
-
-    // pub fn draw_path(&self, start: Vec2, end: Vec2, path: &Vec<IVec2>) {
-    //     for pair in path.windows(2) {
-    //         let from = self.cell_to_world(pair[0]);
-    //         let to = self.cell_to_world(pair[1]);
-
-    //         draw_line(
-    //             from.x,
-    //             from.y,
-    //             to.x,
-    //             to.y,
-    //             2.0,
-    //             Color::from_rgba(255, 255, 255, 150),
-    //         );
-    //     }
-    //     if let (Some(first_cell), Some(last_cell)) = (path.first().copied(), path.last().copied()) {
-    //         let first_pos = self.cell_to_world(first_cell);
-    //         let last_pos = self.cell_to_world(last_cell);
-
-    //         draw_line(
-    //             start.x,
-    //             start.y,
-    //             first_pos.x,
-    //             first_pos.y,
-    //             2.0,
-    //             Color::from_rgba(255, 255, 255, 150),
-    //         );
-    //         draw_line(
-    //             last_pos.x,
-    //             last_pos.y,
-    //             end.x,
-    //             end.y,
-    //             2.0,
-    //             Color::from_rgba(255, 255, 255, 150),
-    //         );
-    //     }
-    // }
 }

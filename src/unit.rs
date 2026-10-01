@@ -1,8 +1,6 @@
 use macroquad::prelude::*;
 use std::collections::VecDeque;
 
-use crate::grid::Grid;
-
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Faction {
     Player,
@@ -35,6 +33,7 @@ pub struct Unit {
     position: Vec2,
     order: UnitOrder,
     path: VecDeque<Vec2>,
+    path_target_cell: Option<IVec2>,
     radius: f32,
     speed: f32,
     kind: UnitKind,
@@ -74,6 +73,7 @@ impl Unit {
             position,
             order: UnitOrder::Idle,
             path: VecDeque::new(),
+            path_target_cell: None,
             radius: 16.0,
             speed: 75.0,
             kind,
@@ -99,7 +99,7 @@ impl Unit {
                 None
             }
 
-            UnitOrder::MoveTo(target) => {
+            UnitOrder::MoveTo(_target) => {
                 if let Some(next_point) = self.path.front().copied() {
                     let difference_path = next_point - self.position;
                     let distance_path = difference_path.length();
@@ -201,15 +201,20 @@ impl Unit {
         &self.path
     }
 
+    pub fn path_target_cell(&self) -> &Option<IVec2> {
+        &self.path_target_cell
+    }
+
     // Orders
     pub fn move_to(&mut self, position: Vec2, path: VecDeque<Vec2>) {
         self.order = UnitOrder::MoveTo(position);
         self.path = path;
     }
 
-    pub fn attack(&mut self, target: UnitId, path: VecDeque<Vec2>) {
+    pub fn attack(&mut self, target: UnitId, path: VecDeque<Vec2>, target_position: IVec2) {
         self.order = UnitOrder::Attack(target);
         self.path = path;
+        self.path_target_cell = Some(target_position);
     }
 
     pub fn take_damage(&mut self, damage: f32) {

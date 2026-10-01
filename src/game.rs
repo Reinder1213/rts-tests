@@ -33,7 +33,7 @@ impl Game {
             // state selected_unit (id) -> index of unit with id -> player
             if let Some(selected_id) = self.selected_unit
                 && let Some(selected_index) = self.unit_index(selected_id)
-                && self.units[selected_index].is_player_controlled()
+            // && self.units[selected_index].is_player_controlled()
             {
                 let mouse: Vec2 = mouse_position().into();
 
@@ -43,34 +43,11 @@ impl Game {
                     .find(|unit| unit.contains_point(mouse))
                     .map(|unit| unit.id());
 
-                // pathfinding
-                let start = grid.world_to_cell(self.units[selected_index].position());
-                let end: IVec2 = grid.world_to_cell(mouse);
-                let path = grid.find_path(start, end);
-                // end pathfinding
-
-                match grid.find_path(start, end) {
-                    Some(path) => {
-                        println!("PATH FOUND from {:?} to {:?}", start, end);
-                        println!("Cells: {:?}", path);
-
-                        let converted_path = path
-                            .into_iter()
-                            .map(|cell| grid.cell_to_world(cell))
-                            .collect();
-
-                        self.units[selected_index].move_to(mouse, converted_path);
-                    }
-
-                    None => {
-                        println!("NO PATH from {:?} to {:?}", start, end);
-                    }
-                }
-
                 if let Some(target_id) = target_unit
                     && let Some(target_index) = self.unit_index(target_id)
                     && self.units[selected_index].is_enemy_of(&self.units[target_index])
                 {
+                    // ATTACK LOGIC
                     let target_position = self.units[target_index].position();
 
                     let start = grid.world_to_cell(self.units[selected_index].position());
@@ -82,11 +59,15 @@ impl Game {
                             .map(|cell| grid.cell_to_world(cell))
                             .collect();
 
-                        self.units[selected_index].attack(target_id, converted_path);
+                        self.units[selected_index].attack(target_id, converted_path, end);
                     }
                 } else {
-                    if let Some(found_path) = path {
-                        let converted_path = found_path
+                    // MOVE LOGIC
+                    let start = grid.world_to_cell(self.units[selected_index].position());
+                    let end: IVec2 = grid.world_to_cell(mouse);
+
+                    if let Some(path) = grid.find_path(start, end) {
+                        let converted_path = path
                             .into_iter()
                             .map(|cell| grid.cell_to_world(cell))
                             .collect();
@@ -99,16 +80,49 @@ impl Game {
         }
     }
 
-    pub fn update(&mut self, delta_time: f32) {
+    pub fn update(&mut self, grid: &Grid, delta_time: f32) {
         let mut attacks = Vec::new();
 
         for index in 0..self.units.len() {
+            let attack_target_id = match self.units[index].order() {
+                UnitOrder::Attack(target_id) => Some(*target_id),
+                _ => None,
+            };
             let target_position = match self.units[index].order() {
                 UnitOrder::Attack(target_id) => self
                     .unit_index(*target_id)
                     .map(|target_index| self.units[target_index].position()),
+
                 _ => None,
             };
+
+            let target_id = match self.units[index].order() {
+                UnitOrder::Attack(target_id) => self
+                    .unit_index(*target_id)
+                    .map(|target_index| self.units[target_index].id()),
+                _ => None,
+            };
+
+            if let Some(tp) = target_position {
+                let target_position_cell = grid.world_to_cell(tp);
+
+                if let Some(path_target_cell) = self.units[index].path_target_cell()
+                    && path_target_cell != &target_position_cell
+                {
+                    let current_unit_cell = grid.world_to_cell(self.units[index].position());
+
+                    if let Some(updated_path) =
+                        grid.find_path(current_unit_cell, target_position_cell)
+                        && let Some(target_id) = target_id
+                    {
+                        let converted_path = updated_path
+                            .into_iter()
+                            .map(|cell| grid.cell_to_world(cell))
+                            .collect();
+                        self.units[index].attack(target_id, converted_path, target_position_cell);
+                    }
+                }
+            }
 
             if let Some(attack_event) = self.units[index].update(delta_time, target_position) {
                 attacks.push(attack_event);
