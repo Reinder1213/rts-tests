@@ -201,8 +201,8 @@ impl Unit {
         &self.path
     }
 
-    pub fn path_target_cell(&self) -> &Option<IVec2> {
-        &self.path_target_cell
+    pub fn path_target_cell(&self) -> Option<IVec2> {
+        self.path_target_cell
     }
 
     // Orders

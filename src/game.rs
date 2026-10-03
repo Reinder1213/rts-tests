@@ -88,38 +88,26 @@ impl Game {
                 UnitOrder::Attack(target_id) => Some(*target_id),
                 _ => None,
             };
-            let target_position = match self.units[index].order() {
-                UnitOrder::Attack(target_id) => self
-                    .unit_index(*target_id)
-                    .map(|target_index| self.units[target_index].position()),
 
-                _ => None,
-            };
+            let mut target_position: Option<Vec2> = None;
 
-            let target_id = match self.units[index].order() {
-                UnitOrder::Attack(target_id) => self
-                    .unit_index(*target_id)
-                    .map(|target_index| self.units[target_index].id()),
-                _ => None,
-            };
+            if let Some(target_id) = attack_target_id {
+                if let Some(target_index) = self.unit_index(target_id) {
+                    let position = self.units[target_index].position();
+                    target_position = Some(position);
+                    let target_cell = grid.world_to_cell(position);
 
-            if let Some(tp) = target_position {
-                let target_position_cell = grid.world_to_cell(tp);
+                    if self.units[index].path_target_cell() != Some(target_cell) {
+                        // calculate replacement path
+                        let current_unit_cell = grid.world_to_cell(self.units[index].position());
+                        if let Some(path) = grid.find_path(current_unit_cell, target_cell) {
+                            let converted_path = path
+                                .into_iter()
+                                .map(|cell| grid.cell_to_world(cell))
+                                .collect();
 
-                if let Some(path_target_cell) = self.units[index].path_target_cell()
-                    && path_target_cell != &target_position_cell
-                {
-                    let current_unit_cell = grid.world_to_cell(self.units[index].position());
-
-                    if let Some(updated_path) =
-                        grid.find_path(current_unit_cell, target_position_cell)
-                        && let Some(target_id) = target_id
-                    {
-                        let converted_path = updated_path
-                            .into_iter()
-                            .map(|cell| grid.cell_to_world(cell))
-                            .collect();
-                        self.units[index].attack(target_id, converted_path, target_position_cell);
+                            self.units[index].attack(target_id, converted_path, target_cell);
+                        }
                     }
                 }
             }
@@ -146,6 +134,12 @@ impl Game {
             if is_selected {
                 if let UnitOrder::MoveTo(target) = unit.order() {
                     unit.draw_path(*target);
+                }
+                if let UnitOrder::Attack(target_id) = unit.order()
+                    && let Some(target_index) = self.unit_index(*target_id)
+                {
+                    let pos = self.units[target_index].position();
+                    unit.draw_path(pos);
                 }
             }
         }
