@@ -82,7 +82,7 @@ impl Grid {
                 }
 
                 if self.is_blocked(next) {
-                    println!("Skipping blocked cell {:?}", next);
+                    // println!("Skipping blocked cell {:?}", next);
                     continue;
                 }
 

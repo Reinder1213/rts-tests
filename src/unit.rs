@@ -148,10 +148,8 @@ impl Unit {
 
                         if self.attack_timer <= 0.0 {
                             // signal that we want to damage target
-
                             self.attack_timer = self.attack_cooldown;
 
-                            println!("CREATE attack event: target {}", target.0);
                             Some(AttackEvent {
                                 target: *target,
                                 damage: self.attack_damage,
@@ -209,20 +207,17 @@ impl Unit {
     pub fn move_to(&mut self, position: Vec2, path: VecDeque<Vec2>) {
         self.order = UnitOrder::MoveTo(position);
         self.path = path;
+        self.path_target_cell = None;
     }
 
-    pub fn attack(&mut self, target: UnitId, path: VecDeque<Vec2>, target_position: IVec2) {
+    pub fn attack(&mut self, target: UnitId, path: VecDeque<Vec2>, target_cell: IVec2) {
         self.order = UnitOrder::Attack(target);
         self.path = path;
-        self.path_target_cell = Some(target_position);
+        self.path_target_cell = Some(target_cell);
     }
 
     pub fn take_damage(&mut self, damage: f32) {
-        println!("health before: {}, damage: {}", self.health, damage);
-
         self.health -= damage;
-
-        println!("health after: {}", self.health);
     }
 
     // Helpers
