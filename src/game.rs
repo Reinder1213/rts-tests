@@ -132,14 +132,19 @@ impl Game {
             unit.draw(is_selected);
 
             if is_selected {
-                if let UnitOrder::MoveTo(target) = unit.order() {
-                    unit.draw_path(*target);
-                }
-                if let UnitOrder::Attack(target_id) = unit.order()
-                    && let Some(target_index) = self.unit_index(*target_id)
-                {
-                    let pos = self.units[target_index].position();
-                    unit.draw_path(pos);
+                match unit.order() {
+                    UnitOrder::MoveTo(target) => {
+                        unit.draw_path(*target);
+                    }
+
+                    UnitOrder::Attack(target_id) => {
+                        if let Some(target_index) = self.unit_index(*target_id) {
+                            let target_position = self.units[target_index].position();
+                            unit.draw_path(target_position);
+                        }
+                    }
+
+                    UnitOrder::Idle => {}
                 }
             }
         }
