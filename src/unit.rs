@@ -34,6 +34,8 @@ pub struct Unit {
     order: UnitOrder,
     path: VecDeque<Vec2>,
     path_target_cell: Option<IVec2>,
+    current_cell: IVec2,
+    next_cell: Option<IVec2>,
     radius: f32,
     speed: f32,
     kind: UnitKind,
@@ -74,6 +76,8 @@ impl Unit {
             order: UnitOrder::Idle,
             path: VecDeque::new(),
             path_target_cell: None,
+            current_cell: IVec2::ZERO,
+            next_cell: None,
             radius: 16.0,
             speed: 75.0,
             kind,
@@ -203,6 +207,14 @@ impl Unit {
         self.path_target_cell
     }
 
+    pub fn current_cell(&self) -> IVec2 {
+        self.current_cell
+    }
+
+    pub fn next_cell(&self) -> Option<IVec2> {
+        self.next_cell
+    }
+
     // Orders
     pub fn move_to(&mut self, position: Vec2, path: VecDeque<Vec2>) {
         self.order = UnitOrder::MoveTo(position);
@@ -218,6 +230,14 @@ impl Unit {
 
     pub fn take_damage(&mut self, damage: f32) {
         self.health -= damage;
+    }
+
+    pub fn set_current_cell(&mut self, cell: IVec2) {
+        self.current_cell = cell;
+    }
+
+    pub fn set_next_cell(&mut self, cell: Option<IVec2>) {
+        self.next_cell = cell;
     }
 
     // Helpers

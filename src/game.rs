@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use std::collections::HashMap;
 
 use crate::{
     grid::Grid,
@@ -82,6 +83,24 @@ impl Game {
 
     pub fn update(&mut self, grid: &Grid, delta_time: f32) {
         let mut attacks = Vec::new();
+        let mut occupied_cells = HashMap::new();
+
+        for unit in &self.units {
+            occupied_cells.insert(unit.current_cell(), unit.id());
+
+            if let Some(next_cell) = unit.next_cell() {
+                if let Some(other_unit_id) = occupied_cells.get(&next_cell) {
+                    if *other_unit_id != unit.id() {
+                        println!(
+                            "Unit {:?} want {:?}, but unit {:?} is there",
+                            unit.id(),
+                            next_cell,
+                            other_unit_id
+                        )
+                    }
+                }
+            }
+        }
 
         for index in 0..self.units.len() {
             let attack_target_id = match self.units[index].order() {
@@ -114,6 +133,16 @@ impl Game {
 
             if let Some(attack_event) = self.units[index].update(delta_time, target_position) {
                 attacks.push(attack_event);
+            }
+
+            let cell_position = grid.world_to_cell(self.units[index].position());
+            self.units[index].set_current_cell(cell_position);
+
+            if let Some(next_waypoint) = self.units[index].path().front() {
+                let next_cell_position = grid.world_to_cell(*next_waypoint);
+                self.units[index].set_next_cell(Some(next_cell_position));
+            } else {
+                self.units[index].set_next_cell(None);
             }
         }
 
@@ -150,6 +179,8 @@ impl Game {
         }
     }
 
+    // -- helper -- //
+
     fn unit_index(&self, id: UnitId) -> Option<usize> {
         self.units.iter().position(|unit| unit.id() == id)
     }
@@ -161,8 +192,4 @@ impl Game {
             None
         }
     }
-
-    // pub fn spawn_unit() {
-
-    // }
 }
