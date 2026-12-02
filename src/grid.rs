@@ -1,5 +1,5 @@
 use macroquad::prelude::*;
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 pub struct Grid {
     pub cell_size: f32,
@@ -82,6 +82,58 @@ impl Grid {
                 }
 
                 if self.is_blocked(next) {
+                    // println!("Skipping blocked cell {:?}", next);
+                    continue;
+                }
+
+                if came_from.contains_key(&next) {
+                    continue;
+                }
+
+                frontier.push_back(next);
+                came_from.insert(next, current);
+            }
+        }
+
+        if !came_from.contains_key(&target) {
+            return None;
+        }
+
+        let mut current = target;
+        let mut path = Vec::new();
+
+        while current != start {
+            path.push(current);
+            current = came_from[&current];
+        }
+
+        path.reverse();
+        Some(path)
+    }
+
+    pub fn find_path_avoiding(
+        &self,
+        start: IVec2,
+        target: IVec2,
+        dynamic_blocked: &HashSet<IVec2>,
+    ) -> Option<Vec<IVec2>> {
+        let mut frontier = VecDeque::new();
+        let mut came_from: HashMap<IVec2, IVec2> = HashMap::new();
+
+        frontier.push_back(start);
+        came_from.insert(start, start);
+
+        while let Some(current) = frontier.pop_front() {
+            if current == target {
+                break;
+            }
+
+            for next in self.neighbors(current) {
+                if !self.in_bounds(next) {
+                    continue;
+                }
+
+                if self.is_blocked(next) || dynamic_blocked.contains(&next) {
                     // println!("Skipping blocked cell {:?}", next);
                     continue;
                 }

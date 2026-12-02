@@ -96,6 +96,7 @@ impl Unit {
         &mut self,
         delta_time: f32,
         target_position: Option<Vec2>,
+        is_blocked: bool,
     ) -> Option<AttackEvent> {
         match &mut self.order {
             UnitOrder::Idle => {
@@ -105,16 +106,18 @@ impl Unit {
 
             UnitOrder::MoveTo(_target) => {
                 if let Some(next_point) = self.path.front().copied() {
-                    let difference_path = next_point - self.position;
-                    let distance_path = difference_path.length();
+                    if !is_blocked {
+                        let difference_path = next_point - self.position;
+                        let distance_path = difference_path.length();
 
-                    if distance_path > 1.0 {
-                        self.position.x +=
-                            (difference_path.x / distance_path) * self.speed * delta_time;
-                        self.position.y +=
-                            (difference_path.y / distance_path) * self.speed * delta_time;
-                    } else {
-                        self.path.pop_front();
+                        if distance_path > 1.0 {
+                            self.position.x +=
+                                (difference_path.x / distance_path) * self.speed * delta_time;
+                            self.position.y +=
+                                (difference_path.y / distance_path) * self.speed * delta_time;
+                        } else {
+                            self.path.pop_front();
+                        }
                     }
                 } else {
                     self.order = UnitOrder::Idle;

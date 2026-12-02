@@ -87,7 +87,9 @@ impl Game {
 
         for unit in &self.units {
             occupied_cells.insert(unit.current_cell(), unit.id());
+        }
 
+        for unit in &self.units {
             if let Some(next_cell) = unit.next_cell() {
                 if let Some(other_unit_id) = occupied_cells.get(&next_cell) {
                     if *other_unit_id != unit.id() {
@@ -103,6 +105,18 @@ impl Game {
         }
 
         for index in 0..self.units.len() {
+            // -- set occupancy -- //
+            let cell_position = grid.world_to_cell(self.units[index].position());
+            self.units[index].set_current_cell(cell_position);
+
+            if let Some(next_waypoint) = self.units[index].path().front() {
+                let next_cell_position = grid.world_to_cell(*next_waypoint);
+                self.units[index].set_next_cell(Some(next_cell_position));
+            } else {
+                self.units[index].set_next_cell(None);
+            }
+
+            // -- target logic -- //
             let attack_target_id = match self.units[index].order() {
                 UnitOrder::Attack(target_id) => Some(*target_id),
                 _ => None,
@@ -131,18 +145,27 @@ impl Game {
                 }
             }
 
-            if let Some(attack_event) = self.units[index].update(delta_time, target_position) {
-                attacks.push(attack_event);
+            // -- update logic -- //
+            let mut is_blocked = false;
+            if let Some(next_cell) = self.units[index].next_cell() {
+                if let Some(other_unit_id) = occupied_cells.get(&next_cell) {
+                    if *other_unit_id != self.units[index].id() {
+                        is_blocked = true;
+
+                        if let Some(target_position) = target_position {
+                            let target_cell = grid.world_to_cell(target_position);
+
+                            if target_cell == next_cell {
+                                is_blocked = false;
+                            }
+                        }
+                    }
+                }
             }
-
-            let cell_position = grid.world_to_cell(self.units[index].position());
-            self.units[index].set_current_cell(cell_position);
-
-            if let Some(next_waypoint) = self.units[index].path().front() {
-                let next_cell_position = grid.world_to_cell(*next_waypoint);
-                self.units[index].set_next_cell(Some(next_cell_position));
-            } else {
-                self.units[index].set_next_cell(None);
+            if let Some(attack_event) =
+                self.units[index].update(delta_time, target_position, is_blocked)
+            {
+                attacks.push(attack_event);
             }
         }
 
